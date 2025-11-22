@@ -1,0 +1,85 @@
+service: inventario-api
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: dev
+  memorySize: 1024
+  timeout: 30
+  environment:
+    INVENTORY_TABLE: Inventario
+  iam:
+    role: arn:aws:iam::443836353598:role/LabRole
+
+functions:
+  VerPageTodoInventario:
+    handler: src/getAllInventory.handler
+    events:
+      - http:
+          path: /inventario
+          method: get
+          cors: true
+
+  verPageInventarioByStock:
+    handler: src/getInventoryByStock.handler
+    events:
+      - http:
+          path: /inventario/by-stock
+          method: get
+          cors: true
+
+  verPageInventarioByLote:
+    handler: src/getInventoryByLote.handler
+    events:
+      - http:
+          path: /inventario/by-lote/{lote_id}
+          method: get
+          cors: true
+          request:
+            parameters:
+              paths:
+                lote_id: true
+
+  verPageInventarioByProducto:
+    handler: src/getInventoryByProducto.handler
+    events:
+      - http:
+          path: /inventario/by-producto/{producto_id}
+          method: get
+          cors: true
+          request:
+            parameters:
+              paths:
+                producto_id: true
+
+  verInventarioRegistroId:
+    handler: src/getInventoryById.handler
+    events:
+      - http:
+          path: /inventario/{producto_id}/{lote_id}
+          method: get
+          cors: true
+          request:
+            parameters:
+              paths:
+                producto_id: true
+                lote_id: true
+
+resources:
+  Resources:
+    InventarioTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: Inventario
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: tenant_id
+            AttributeType: S
+          - AttributeName: producto_id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: tenant_id
+            KeyType: HASH   # Partition key
+          - AttributeName: producto_id
+            KeyType: RANGE  # Sort key

@@ -1,0 +1,13 @@
+{
+  "name": "inventario-api",
+  "version": "1.0.0",
+  "description": "API de inventario con Serverless y DynamoDB",
+  "main": "index.js",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "remove": "serverless remove"
+  },
+  "dependencies": {
+    "aws-sdk": "^2.1589.0"
+  }
+}
